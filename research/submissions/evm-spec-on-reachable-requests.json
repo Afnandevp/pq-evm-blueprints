@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib EVM SpecOn characterizes every reachable child request, even with callee guarantees limited to the named messages",
+  "claim": "For every fork, gas meter, callee relation C, set S of caller/message pairs and frame predicates P,Q, SpecOn C S P Q is equivalent to SpecUnder C P Q together with the following confinement property. At any bound, take any runner whose successful results meet C on S. From any P frame within the bound, every running frame reachable by StepBy can issue a child request only in S, including a request whose runner succeeds, fails or whose resumption halts exceptionally. Reachability concerns direct requests of the frame, with arbitrary finite prefixes. No lawfulness of the meter is required.",
+  "novelty": "EthLib uses the named set to constrain a possible error at one endpoint. A proof of the triple also constrains successful requests throughout every execution prefix. Replacing off-set results by errors produces a globally compliant runner. A deterministic prefix comparison excludes both early stopping and an earlier named failure while following the original runner. This recovers the set at the next request without a global contract for that runner. The converse recovers the named triple from the ordinary conditional triple and reachability. A separate Lean application combines any nonempty family of audits with the same frame predicates and callee contract. For the state-relation contract this transports intermediate reachability both ways when runners agree on the intersection and the first runner preserves the relation there. The two-audit final-value example alone can also be proved by a direct endpoint argument.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3954",
+      "relationship": "Frame loop agreement requires runner equality below both bounds. Here a runner can give arbitrary successful frames off a specified request set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5587",
+      "relationship": "The table runner in the deployed registration proof transfers a specification across meters with an invariant. Its specialized simulation does not derive confinement of all reachable outgoing requests from SpecOn."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/FailsOn.lean",
+      "relationship": "SpecOn.runFrame classifies completion or one failed request under global MeetsOk. It gives no classification of successful intermediate calls."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Message.lean",
+      "relationship": "StepBy and determinism govern both ordinary resumption and exceptional child halt. SpecUnder permits an abort without identifying the outgoing request."
+    }
+  ],
+  "research_direction": "IV-H EVM bytecode refinement. With KeepsOn, changing processRunner away from S preserves even intermediate StepBy reachability.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/FailsOn.lean",
+        "title": "FailsOn.lean",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "SpecOn.runFrame classifies completion or one failed request under global MeetsOk. It gives no classification of successful intermediate calls.",
+        "priority_evidence": "Pinned EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c"
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Message.lean",
+        "title": "Message.lean",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "StepBy and determinism govern both ordinary resumption and exceptional child halt. SpecUnder permits an abort without identifying the outgoing request.",
+        "priority_evidence": "Pinned EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c"
+      }
+    ],
+    "discovery_basis": "Read pinned FailsOn and Message, checked upstream MeterRun and searched the Blueprints research artifacts, PRs and evidence for SpecOn, HoareOn, StepBy, runner agreement, reachable child calls and footprint. Compared #3954 and the table runner in #5587. Coverage is limited by text indexing, revisions and unmerged proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/evm-spec-on-reachable-requests.json",
+    "reproduce": "Run pnp check research/submissions/evm-spec-on-reachable-requests.json --lean under Blueprints Policy v7 with the pinned image. The export target is Calls.sends_iff."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Devin assisted with the source comparison, statement design, Lean formalization and local verification. The proof contributes a restriction and deterministic prefix argument for successful and failing calls. Codex independently checked the proof and assisted with the application tests and presentation."
+  },
+  "limitations": "This concerns the pinned EVM frame semantics. A specification is an input for the forward implication. S can overapproximate the requests. The theorem gives neither transitive confinement inside child executions nor success or termination of an arbitrary child runner."
+}
