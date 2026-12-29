@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Honest Eth1 polling before Fulu: exact suffix length needed to induce a chosen vote in the bounded state history",
+  "claim": "VoteSwitch.switch_cost on EthLib e01e5968. Assume polling is live, the start and candidate reads succeed, some cast vote is eligible and x is a candidate. Let w be the current winner. For each n there exists an extension of the state vote list by exactly n entries, all other fields unchanged, making getEth1Vote return x iff the extension fits the SSZ bound and n plus x's existing count reaches w's count plus one if w first appears earlier than x, or just w's count otherwise. Counts and first positions are in the old cast list filtered to the candidate pool; absence has position length. Capacity uses the unfiltered list.",
+  "novelty": "Solves the inverse question over bounded inputs of the actual honest proposer, not who wins a fixed election or which data the block transition adopts. No mix of eligible or ineligible votes of a given length can do better than repeating x. The proof tracks first-occurrence order through arbitrary extensions, proves attainability by comparison against the new winner, and shows that replacing only the bounded history preserves the chain poll.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestProposer.lean",
+      "relationship": "Uses mostVoted_spec and getEth1Vote_of_not_done; count maximality and the polling branch, not the suffix optimization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4156",
+      "relationship": "Closed fixed-list winner criterion with ties. Related intermediate comparison, not used as a dependency. The bound here quantifies over changed histories and includes the storage constraint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2099",
+      "relationship": "Closed forward honest proposer classification, not minimum cost to induce a specified output."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6110",
+      "relationship": "Existing room for a next vote along chains, not choice under arbitrary vote-list extensions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6520",
+      "relationship": "Adoption via processEth1Data, not honest selection by getEth1Vote."
+    }
+  ],
+  "research_direction": "Consensus proposer selection of deposit-contract data: exact sensitivity to a bounded extension of the vote history",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read HonestProposer and its proofs. Ties depend on first occurrence, hence a late suffix can change a count but cannot get ahead of an existing first occurrence on a tie."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eth1-honest-vote-switch-cost.json",
+    "reproduce": "pnp check research/submissions/eth1-honest-vote-switch-cost.json --lean. BP policy da044c0f, EthLib e01e5968, Lean 4.36.0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The OpenClaw AI agent derived the criterion, implemented the proof and wrote this submission for the contributor of record."
+  },
+  "limitations": "This is input sensitivity, not a chain execution or a strategy to control votes. It changes the bounded history alone, not time, adopted data, the polled chain or other state fields. No claim of reachability or remaining slots. Excludes empty filtered histories, polling errors and branches that skip the poll, including Fulu onward."
+}
