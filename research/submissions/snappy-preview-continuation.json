@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Resume an EthLib Snappy preview under a larger demand and an extended input",
+  "claim": "Given a successful readFrames n bs yielding output and a remainder, readFrames m (bs ++ extra) for m at least n can reuse the output. If it already covers m, retain the remainder followed by extra. Otherwise call readChunks on that concatenation with the deficit measured from the actual output size and prefix the saved output upon success. Equality includes the exact error or unread bytes.",
+  "novelty": "The proof uses the successful observation alone, with no supplied chunk table. It synchronizes the two thresholds, handles both short exhaustion and overshoot, and justifies resetting fuel to the unread wire length even when the new call fails. These steps connect two different demands on different inputs.",
+  "research_direction": "Reuse a successful Snappy preview when a ReqResp payload needs more bytes within its compressed input limit.",
+  "limitations": "The preview must succeed and demand may only increase or stay equal. No recovery of a failed preview, throughput claim or guarantee that the longer read succeeds. The bounded readPayload application is separately checked. The root theorem concerns readFrames and readChunks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5164",
+      "relationship": "The earlier stopping result treats reached stops, exhaustion and decoder errors. The new question is how to continue from just the observed output and remainder when both the demand and the supplied bytes may change."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/7010",
+      "relationship": "The private short-run proof pushes an arbitrary continuation through supplied valid chunks using an extra fuel unit per entry. Here only a preview result is supplied, and the suffix uses its own byte length as fuel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4598",
+      "relationship": "First crossing or short exhaustion from a valid chunk table for positive demand, not a transition between observations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4921",
+      "relationship": "Restarts an outer response stream by count on fixed input; the inner reader can cross its byte target by an entire chunk, or return short and continue on new bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6173",
+      "relationship": "The earlier fuel result concerns decodeChunks. Fuel stability here is an auxiliary step for a changing demand in readChunks, including failing continuations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3708",
+      "relationship": "Zero demand and the identifier; see also #1719 for framing cases. Neither covers later positive-demand continuation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5801",
+      "relationship": "Allocation to standalone readers for an accepted payload, rather than incrementally resuming the same reader."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4557",
+      "relationship": "One-shot Req/Resp outcomes; no cached preview at a different threshold."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Snappy/Frame.lean",
+        "title": "Snappy frame reader",
+        "relationship": "Defines the two actual readers, the required identifier, whole-chunk stopping and short exhaustion.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public EthLib revision ffee2219818fbdc0d74e95989ac0fa97f3c796eb, pinned by the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Proofs/Snappy/Frame.lean",
+        "title": "Snappy chunk and decoder facts",
+        "relationship": "One-chunk splitting and append keep the same step under extension. Unlike the complete streams of EthLib #1274, the suffix here need not decode.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public EthLib revision ffee2219818fbdc0d74e95989ac0fa97f3c796eb, pinned by the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Proofs/Snappy/Read.lean",
+        "title": "Stopping reader facts",
+        "relationship": "Supplies the step equation. Existing success-only fuel and same-demand append rules do not give the new residual error.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public EthLib revision ffee2219818fbdc0d74e95989ac0fa97f3c796eb, pinned by the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/ReqResp/Stream.lean",
+        "title": "Req/Resp payload reader",
+        "relationship": "The separate application reuses a preview within the compressed window; the existing readPayload_encode_append in Proofs/ReqResp/Stream.lean isolates the window itself.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public EthLib revision ffee2219818fbdc0d74e95989ac0fa97f3c796eb, pinned by the track policy."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation and proofs with public PRs. The claim concerns a new formal result in this library, not global priority. Same-account #6742 (Snappy copyBytes wide stores) concerns the copy loop rather than the framed reader."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/snappy-preview-continuation.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/snappy-preview-continuation.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "hermes"
+    },
+    "contributions": "AI-assisted work with Hermes Agent: formulated and proved the statement and checked its application. Prior implementation and proof facts are attributed separately. Codex independently checked the private package and edited the descriptions. The proof is unchanged."
+  }
+}
